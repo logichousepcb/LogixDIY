@@ -17,8 +17,20 @@ This list covers every Logix device the LogixDIY integration can set up, and wha
 | [Logix Temp](#logix-temp): Wemos D1 mini with a DS18B20 temperature sensor | `logixtemp` | 1.0.0 | 1 | 1.9.0 | Supported |
 | [Logix 3-Way Switch](#logix-3-way-switch): Moes 3-way wall switch | `logix3way` | 1.0.0 | 1 | 1.10.0 | Supported |
 | [Logix Fixture](#logix-fixture): ESP-12F addressable RGB LED strip/string controller with IR remote | `logixfixture` | 1.2.0 | 1 | 1.11.0 | Supported |
+| [Logix Link Switch](#logix-link-switch): Linkind WS240010008 wall switch | `logixlinkswitch` | 1.0.0 | 1 | 1.12.0 | Supported |
 
 **Model ID** is the `model` value the device reports in its mDNS TXT record and at `GET /api/info`. **API version** is the `api` value there. The integration refuses a device that reports a newer API version than it understands.
+
+## Logix Link Switch
+
+Replacement firmware for the Linkind WS240010008 ESP32-SOLO1 wall switch. The switch has one
+relay and two physical buttons; either button toggles the same load.
+
+The integration exposes the relay as a switch, both physical buttons as events, two disabled
+simulation buttons, restart, and diagnostic Wi-Fi/IP sensors.
+
+- **Firmware:** `logix-linkind-ws2400-firmware`, version 1.0.0 or later
+- **Discovery:** mDNS, retained MQTT discovery, or manual host entry
 
 ## Logix 3
 

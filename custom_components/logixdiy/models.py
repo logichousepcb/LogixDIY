@@ -175,6 +175,19 @@ MODELS: dict[str, LogixModel] = {
             outlet_device_class=SwitchDeviceClass.SWITCH,
         ),
         LogixModel(
+            # Linkind WS240010008: one relay with two physical buttons controlling the same load.
+            model="logixlinkswitch",
+            name="Logix Link Switch",
+            platforms=(
+                Platform.BUTTON,
+                Platform.EVENT,
+                Platform.SENSOR,
+                Platform.SWITCH,
+            ),
+            parse_state=OutletState.from_json,
+            outlet_device_class=SwitchDeviceClass.SWITCH,
+        ),
+        LogixModel(
             model="logixgr",
             name="Logix GR",
             platforms=(
