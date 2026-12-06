@@ -18,6 +18,7 @@ This list covers every Logix device the LogixDIY integration can set up, and wha
 | [Logix 3-Way Switch](#logix-3-way-switch): Moes 3-way wall switch | `logix3way` | 1.0.0 | 1 | 1.10.0 | Supported |
 | [Logix Fixture](#logix-fixture): ESP-12F addressable RGB LED strip/string controller with IR remote | `logixfixture` | 1.2.0 | 1 | 1.11.0 | Supported |
 | [Logix Link Switch](#logix-link-switch): Linkind WS240010008 wall switch | `logixlinkswitch` | 1.0.0 | 1 | 1.12.0 | Supported |
+| [Logix Night Plug](#logix-night-plug): SWN04-US two-outlet plug with a dimmable night light | `logixnightplug` | 1.0.0 | 1 | 1.13.0 | Supported |
 
 **Model ID** is the `model` value the device reports in its mDNS TXT record and at `GET /api/info`. **API version** is the `api` value there. The integration refuses a device that reports a newer API version than it understands.
 
@@ -310,6 +311,40 @@ Also: the device triggers "Button 1 pressed once" and "Button 1 pressed twice", 
 - No energy monitoring: the hardware has no meter.
 - A single press takes effect about 0.4 s after the press, while the device waits to see whether a second press follows.
 - The plug switches off for about 10 s while the device installs a firmware update.
+
+## Logix Night Plug
+
+Replacement firmware for the SWN04-US plug-in smart plug (ESP8285, 1 MB): two switched outlets, a dimmable white night light and one button. The button toggles outlet 1 with a single press, outlet 2 with a double press and the night light with a triple press; a 1 s hold is only reported. It has no energy meter.
+
+- **Firmware:** [logix-night-plug-firmware](https://github.com/logichousepcb/logix-night-plug-firmware), version 1.0.0 or later. Install it over Tasmota's web OTA form with the gzipped image. It imports the WiFi, MQTT, names and outlet states from Tasmota.
+
+### Discovery
+
+| Method | Requirement |
+|---|---|
+| mDNS (`_logix._tcp`) | Device and Home Assistant on the same network segment |
+| MQTT (`logix/discovery/<id>`) | MQTT enabled on the device, using the same broker as Home Assistant's MQTT integration |
+| Manual | Device IP address or hostname, e.g. `tree-plug.local` |
+
+### Entities
+
+| Entity | Count | Notes |
+|---|---|---|
+| Switch: Outlet 1, Outlet 2 | 2 | Device class `outlet` |
+| Light: Light | 1 | Brightness only (the device reports `statusLight` type `dimmer`), transitions, effects `pulse` and `fast_pulse` |
+| Event: Button 1 | 1 | Fires `single` (outlet 1 toggled), `double` (outlet 2 toggled), `triple` (light toggled) or `hold` (nothing switched) |
+| Button: Button 1 single press, double press, triple press, hold | 4 | Act like the physical button. Disabled by default. |
+| Button: Restart | 1 | |
+| Sensor: Wi-Fi signal | 1 | Diagnostic |
+| Sensor: IP address | 1 | Diagnostic. Disabled by default. |
+
+Also: the device triggers for each of the four actions, and the `logixdiy_button_action` bus event.
+
+### Known limitations
+
+- No energy monitoring: the hardware has no meter.
+- Single and double presses take effect about 0.4 s after the last press, while the device waits to see whether another press follows. A triple press acts immediately.
+- The outlet names the device reports (imported from Tasmota's friendly names) aren't used; the entities are named Outlet 1 and Outlet 2.
 
 ## Logix GR
 

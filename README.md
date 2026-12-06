@@ -20,6 +20,7 @@
 | Logix S31 Plug: Sonoff S31 plug-in smart plug with energy monitoring | `logixs31` | logix-s31-firmware 1.0.0 or later (API version 1) |
 | Logix Plug: Geekbes YM-WS-1 plug-in smart plug | `logixplug` | [logix-plug-firmware](https://github.com/logichousepcb/logix-plug-firmware) 1.0.0 or later (API version 1) |
 | Logix RGB Plug: plug-in smart plug with an RGB night light | `logixrgbplug` | [logix-rgb-plug-firmware](https://github.com/logichousepcb/logix-rgb-plug-firmware) 1.0.0 or later (API version 1) |
+| Logix Night Plug: SWN04-US two-outlet smart plug with a dimmable night light | `logixnightplug` | [logix-night-plug-firmware](https://github.com/logichousepcb/logix-night-plug-firmware) 1.0.0 or later (API version 1) |
 | Logix GR: garage door relay with a button, RGB LED and temperature sensor | `logixgr` | [logix-gr-firmware](https://github.com/logichousepcb/logix-gr-firmware) 1.0.0 or later (API version 1) |
 | Logix RGB Switch: KAUF SRF10 in-wall RGB light switch | `logixrgbswitch` | [logix-rgb-switch-firmware](https://github.com/logichousepcb/logix-rgb-switch-firmware) 1.0.0 or later (API version 1) |
 | Logix Temp: Wemos D1 mini with a DS18B20 temperature sensor | `logixtemp` | [logix-temp-firmware](https://github.com/logichousepcb/logix-temp-firmware) 1.0.0 or later (API version 1) |
@@ -186,6 +187,19 @@ The plug has no energy meter, so there are no energy sensors.
 | `light.<device>_light` | 1 | The RGB night light, with brightness, transitions and `pulse` / `fast_pulse` effects. A double press of the button toggles it. |
 | `event.<device>_button_1` | 1 | Fires `single` or `double` for each button action |
 | `button.<device>_button_1_single_press`, `button.<device>_button_1_double_press` | 2 | Press the button remotely. **Disabled by default.** |
+| `button.<device>_restart` | 1 | Restarts the device |
+| `sensor.<device>_wi_fi_signal`, `sensor.<device>_ip_address` | 2 | Diagnostics (IP disabled by default) |
+
+The plug has no energy meter, so there are no energy sensors.
+
+## What you get (Logix Night Plug)
+
+| Entity | Count | Description |
+|---|---|---|
+| `switch.<device>_outlet_1`, `switch.<device>_outlet_2` | 2 | The two outlets. One press of the physical button toggles outlet 1 and two presses outlet 2, with or without Home Assistant. |
+| `light.<device>_light` | 1 | The night light: brightness only (no color), transitions and `pulse` / `fast_pulse` effects. Three presses of the button toggle it. |
+| `event.<device>_button_1` | 1 | Fires `single`, `double`, `triple` or `hold` for each button action. `hold` switches nothing on the plug, so it is free for automations. |
+| `button.<device>_button_1_single_press`, `_double_press`, `_triple_press`, `_hold` | 4 | Press the button remotely. **Disabled by default.** |
 | `button.<device>_restart` | 1 | Restarts the device |
 | `sensor.<device>_wi_fi_signal`, `sensor.<device>_ip_address` | 2 | Diagnostics (IP disabled by default) |
 

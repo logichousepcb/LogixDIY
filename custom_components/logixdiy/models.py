@@ -146,6 +146,20 @@ MODELS: dict[str, LogixModel] = {
             parse_state=OutletState.from_json,
         ),
         LogixModel(
+            # SWN04-US: two outlets, one button (single = outlet 1, double = outlet 2, triple =
+            # the night light, hold only reported) and a dimmable night light with no color.
+            model="logixnightplug",
+            name="Logix Night Plug",
+            platforms=(
+                Platform.BUTTON,
+                Platform.EVENT,
+                Platform.LIGHT,
+                Platform.SENSOR,
+                Platform.SWITCH,
+            ),
+            parse_state=OutletState.from_json,
+        ),
+        LogixModel(
             model="logixrgbswitch",
             name="Logix RGB Switch",
             platforms=(

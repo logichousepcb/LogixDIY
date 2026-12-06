@@ -102,7 +102,8 @@ class ControllerState:
 
 @dataclass(frozen=True, slots=True)
 class StatusLight:
-    """A single RGB status light with brightness and effects."""
+    """A single status light with brightness and effects: RGB, or brightness only (the Logix
+    Night Plug's night light, which reports no color)."""
 
     on: bool
     brightness: int
@@ -114,7 +115,7 @@ def _parse_light(light: dict[str, Any]) -> StatusLight:
     return StatusLight(
         on=light["state"] == "on",
         brightness=int(light["brightness"]),
-        color=hex_to_rgb(light["hex"]),
+        color=hex_to_rgb(light["hex"]) if "hex" in light else (255, 255, 255),
         effect=light["effect"],
     )
 
@@ -172,7 +173,8 @@ class TemperatureReading:
 @dataclass(frozen=True, slots=True)
 class OutletState:
     """Parsed GET /api/controller of a Logix Outlet, Logix Plug 3, Logix Energy Plug, Logix S31
-    Plug, Logix Plug, Logix RGB Plug, Logix RGB Switch, Logix 3-Way Switch or Logix GR.
+    Plug, Logix Plug, Logix RGB Plug, Logix Night Plug, Logix RGB Switch, Logix 3-Way Switch or
+    Logix GR.
 
     The Logix GR's one outlet is its momentary garage relay: on only during a pulse. The Logix
     3-Way Switch's one outlet is the light, as sensed on the light circuit.
@@ -181,7 +183,7 @@ class OutletState:
     buttons: tuple[ButtonState, ...]
     outlets: tuple[bool, ...]  # on/off, in outlet order (1 = top)
     energy: EnergyReading | None  # None on devices without a meter (Logix Plug, Logix RGB Plug)
-    light: StatusLight | None = None  # the Logix RGB Plug's and Logix GR's light
+    light: StatusLight | None = None  # the Logix RGB Plug's, Logix Night Plug's and Logix GR's light
     temperature: TemperatureReading | None = None  # the Logix GR's sensor
 
     @classmethod
@@ -406,7 +408,7 @@ class LogixClient:
         await self._request("POST", "/api/vent", {"action": action})
 
     async def set_light(self, fields: dict[str, Any]) -> None:
-        """Logix Vent status light: state, brightness, hex, effect, transition."""
+        """Status light: state, brightness, hex (RGB lights only), effect, transition."""
         await self._request("POST", "/api/light", fields)
 
     async def set_outlet(self, outlet: int, state: str) -> None:

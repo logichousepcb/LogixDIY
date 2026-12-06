@@ -6,7 +6,8 @@ changing the color edits that slot. Brightness is shared by all LEDs on the devi
 
 Logix Vent, Logix RGB Plug and Logix GR: one ordinary RGB light with brightness, transitions and
 pulse effects. The vent's is a status light, the plug's is its night light, named "Light", and
-the Logix GR's is the LED in its button, named "Button light".
+the Logix GR's is the LED in its button, named "Button light". The Logix Night Plug's night light
+is the same light without color (statusLight type "dimmer"): brightness, transitions and effects.
 
 Logix Fixture: the whole LED strip is one light named after the device, with brightness, color
 and the device's animated effects ("Solid" is no effect). The effect speed is a number entity.
@@ -172,11 +173,12 @@ class LogixLed(LogixEntity, LightEntity):
 
 
 class LogixStatusLight(LogixEntity, LightEntity):
-    """A device's one RGB light (capability "statusLight").
+    """A device's one light (capability "statusLight"): RGB, or brightness only for type "dimmer".
 
     The Logix Vent's status light, which the vent sets red while opening and green while closing,
     the Logix RGB Plug's night light and the Logix RGB Switch's button light, which their button
-    toggles with a double press, or the Logix GR's button LED, which only Home Assistant controls.
+    toggles with a double press, the Logix Night Plug's dimmable night light, which its button
+    toggles with a triple press, or the Logix GR's button LED, which only Home Assistant controls.
     """
 
     _attr_color_mode = ColorMode.RGB
@@ -191,6 +193,11 @@ class LogixStatusLight(LogixEntity, LightEntity):
     def __init__(self, coordinator: LogixCoordinator) -> None:
         """Initialize the entity."""
         super().__init__(coordinator, "status_light")
+        # A "dimmer" light has one channel: brightness only, and it reports no color.
+        self._rgb = coordinator.capabilities["statusLight"].get("type") != "dimmer"
+        if not self._rgb:
+            self._attr_color_mode = ColorMode.BRIGHTNESS
+            self._attr_supported_color_modes = {ColorMode.BRIGHTNESS}
         if coordinator.model.light_translation_key:
             self._attr_translation_key = coordinator.model.light_translation_key
         elif coordinator.capabilities.get("momentary"):
@@ -219,9 +226,9 @@ class LogixStatusLight(LogixEntity, LightEntity):
         return self._light.brightness
 
     @property
-    def rgb_color(self) -> tuple[int, int, int]:
-        """Color."""
-        return self._light.color
+    def rgb_color(self) -> tuple[int, int, int] | None:
+        """Color; None for a brightness-only light."""
+        return self._light.color if self._rgb else None
 
     @property
     def effect(self) -> str:
@@ -231,7 +238,7 @@ class LogixStatusLight(LogixEntity, LightEntity):
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn on, optionally changing color, brightness and effect."""
         fields: dict[str, Any] = {"state": "on"}
-        if ATTR_RGB_COLOR in kwargs:
+        if ATTR_RGB_COLOR in kwargs and self._rgb:
             fields["hex"] = rgb_to_hex(kwargs[ATTR_RGB_COLOR])
         if ATTR_BRIGHTNESS in kwargs:
             fields["brightness"] = kwargs[ATTR_BRIGHTNESS]
