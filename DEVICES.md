@@ -19,6 +19,7 @@ This list covers every Logix device the LogixDIY integration can set up, and wha
 | [Logix Fixture](#logix-fixture): ESP-12F addressable RGB LED strip/string controller with IR remote | `logixfixture` | 1.2.0 | 1 | 1.11.0 | Supported |
 | [Logix Link Switch](#logix-link-switch): Linkind WS240010008 wall switch | `logixlinkswitch` | 1.0.0 | 1 | 1.12.0 | Supported |
 | [Logix Night Plug](#logix-night-plug): SWN04-US two-outlet plug with a dimmable night light | `logixnightplug` | 1.0.0 | 1 | 1.13.0 | Supported |
+| [Logix MultiIO](#logix-multiio): WT32-ETH01 with up to eight MCP23017 I/O expanders | `logixmultiio` | 0.9.0 | 1 | 1.14.0 | Supported |
 
 **Model ID** is the `model` value the device reports in its mDNS TXT record and at `GET /api/info`. **API version** is the `api` value there. The integration refuses a device that reports a newer API version than it understands.
 
@@ -521,6 +522,38 @@ The device's API token is off by default. When it is on (Device tab of its web p
 - The device always fades brightness changes over 0.4 s itself, so `transition` isn't supported.
 - The current limiter on the device may dim the strip below the brightness Home Assistant shows.
 - Effects added by a later firmware appear after the integration is reloaded.
+
+## Logix MultiIO
+
+A WT32-ETH01 (ESP32 with Ethernet and WiFi) driving up to eight MCP23017 I2C expanders (addresses 0x20-0x27, 16 pins each). Every pin gets a type and a friendly name on the board's web page: Binary, iBinary, Door, Window and Switch are inputs with the internal pull-up, Output and Relay are outputs, Inactive pins are unused. Its HTTP API is its own REST API under `/api/v1`.
+
+- **Firmware:** [logix-multi-io-2026](https://github.com/logichousepcb/logix-multi-io-2026), version 0.9.0 or later. Updates go over its web page (Device Info) or USB.
+
+### Discovery
+
+| Method | Requirement |
+|---|---|
+| mDNS (`_logix._tcp`) | Device and Home Assistant on the same network segment |
+| MQTT (`logix/discovery/<id>`) | MQTT enabled on the device (MQTT tab), using the same broker as Home Assistant's MQTT integration |
+| Manual | Device IP address or hostname, e.g. `logix-multiio-7b00.local` |
+
+### Entities
+
+| Entity | Count | Notes |
+|---|---|---|
+| Binary sensor: one per input pin | 0-128 | Named after the pin. Device class `door` or `window` for those pin types. Attributes: `pin_id` (e.g. `x20_a5`), `expander`, `pin`, `pin_type`. |
+| Switch: one per Output / Relay pin | 0-128 | Named after the pin. Device class `switch`. |
+| Button: Restart | 1 | |
+| Sensor: Wi-Fi signal | 1 | Diagnostic. Unknown while the board is on Ethernet. |
+| Sensor: IP address | 1 | Diagnostic. Disabled by default. |
+
+Unique IDs use the pin's stable id, so renaming a pin on the board keeps the entity (its name follows); retyping a pin between input and output adds an entity on the other platform and leaves the old one unavailable. No events or device triggers: the board has no buttons.
+
+### Known limitations
+
+- Polled every second; MQTT push isn't used by the integration yet. The board's own MQTT client publishes per-pin topics instead of the family's `<topic>/state`.
+- The board's firmware can also announce its pins to Home Assistant itself (MQTT tab, "MQTT discovery"). Turn that off when using this integration, or every pin appears twice.
+- No authentication: the board's API is open, so keep it on a trusted network.
 
 ## Adding a device
 

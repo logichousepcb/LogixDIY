@@ -26,6 +26,7 @@
 | Logix Temp: Wemos D1 mini with a DS18B20 temperature sensor | `logixtemp` | [logix-temp-firmware](https://github.com/logichousepcb/logix-temp-firmware) 1.0.0 or later (API version 1) |
 | Logix 3-Way Switch: Moes 3-way wall switch | `logix3way` | logix-3way-firmware 1.0.0 or later (API version 1) |
 | Logix Fixture: ESP-12F addressable RGB LED strip/string controller with IR remote | `logixfixture` | logix-fixture-firmware 1.2.0 or later (API version 1) |
+| Logix MultiIO: WT32-ETH01 (Ethernet + WiFi) with up to eight MCP23017 I/O expanders | `logixmultiio` | [logix-multi-io-2026](https://github.com/logichousepcb/logix-multi-io-2026) 0.9.0 or later (API version 1) |
 
 See **[DEVICES.md](DEVICES.md)** for each device's requirements, entities and known limitations. More Logix devices will be added over time.
 
@@ -267,6 +268,17 @@ To have it show up as a light, open the switch's settings in Home Assistant and 
 | `sensor.<device>_wi_fi_signal`, `sensor.<device>_ip_address` | 2 | Diagnostics (IP disabled by default) |
 
 It has no buttons and no MQTT, so there are no events or device triggers. It is polled every 5 s, which picks up changes from its IR remote and web page. If the device's API token is on, enter the token when Home Assistant asks for the password.
+
+## What you get (Logix MultiIO)
+
+| Entity | Count | Description |
+|---|---|---|
+| `binary_sensor.<device>_<pin name>` | one per input pin | Pins typed Binary, iBinary, Door, Window or Switch on the device. Door and Window pins get that device class. On = the pin reads high (contact open); iBinary pins read inverted. |
+| `switch.<device>_<pin name>` | one per output pin | Pins typed Output or Relay |
+| `button.<device>_restart` | 1 | Restarts the device |
+| `sensor.<device>_wi_fi_signal`, `sensor.<device>_ip_address` | 2 | Diagnostics (IP disabled by default; no Wi-Fi signal while on Ethernet) |
+
+Pin types and names are set on the board's own web page (Expander Config). Entities are named after the pins and follow renames; a pin retyped on the board gets an entity on its new platform, and the old one becomes unavailable. Pins of an unplugged expander are unavailable. The board is polled every second (`GET /api/v1/expanders`).
 
 ## How it talks to the device
 

@@ -19,10 +19,12 @@ from .api import (
     ControllerState,
     FixtureState,
     LogixState,
+    MultiIOState,
     OutletState,
     TempState,
     VentState,
     fixture_status,
+    multiio_status,
 )
 from .const import DEFAULT_SCAN_INTERVAL, SUPPORTED_API_VERSION
 
@@ -47,6 +49,7 @@ class LogixModel:
     state_path: str = "/api/controller"
     status_path: str = "/api/status"
     parse_status: Callable[[dict[str, Any]], dict[str, Any]] = dict
+    reboot_path: str = "/api/reboot"
 
 
 MODELS: dict[str, LogixModel] = {
@@ -240,6 +243,25 @@ MODELS: dict[str, LogixModel] = {
             state_path="/api/state",
             status_path="/api/info",
             parse_status=fixture_status,
+        ),
+        LogixModel(
+            # WT32-ETH01 (ESP32, Ethernet + WiFi) with up to eight MCP23017 I2C expanders
+            # (logix-multi-io-2026 firmware). Its own REST API (/api/v1): every expander pin has
+            # a type and a friendly name set on the device; inputs become binary sensors, outputs
+            # and relays switches. Door sensors want to be quick, so it polls every second.
+            model="logixmultiio",
+            name="Logix MultiIO",
+            platforms=(
+                Platform.BINARY_SENSOR,
+                Platform.BUTTON,
+                Platform.SENSOR,
+                Platform.SWITCH,
+            ),
+            parse_state=MultiIOState.from_json,
+            state_path="/api/v1/expanders",
+            status_path="/api/v1/status",
+            parse_status=multiio_status,
+            reboot_path="/api/v1/system/restart",
         ),
     )
 }

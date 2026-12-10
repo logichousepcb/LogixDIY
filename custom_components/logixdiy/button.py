@@ -116,4 +116,6 @@ class LogixRestartButton(LogixEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         """Restart the device."""
-        await self.coordinator.async_command(self.coordinator.client.reboot())
+        await self.coordinator.async_command(
+            self.coordinator.client.reboot(self.coordinator.model.reboot_path)
+        )

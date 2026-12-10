@@ -294,6 +294,65 @@ class FixtureState:
             raise LogixConnectionError(f"Unexpected fixture state: {err!r}") from err
 
 
+@dataclass(frozen=True, slots=True)
+class MultiIOPin:
+    """One MCP23017 expander pin of a Logix MultiIO."""
+
+    id: str  # stable pin id, e.g. "x20_a5" (expander 0x20, GPA5); never changes on rename
+    expander: str  # expander address, e.g. "0x20"
+    pin: int  # 0-15 (GPA0-7 = 0-7, GPB0-7 = 8-15)
+    name: str  # friendly name set on the device
+    type: str  # inactive, binary, ibinary, door, window, switch, output or relay
+    direction: str  # input, output or unused
+    state: bool | None  # None while the expander is missing or the pin is unused
+    present: bool  # the expander answered the device's last I2C scan
+
+
+@dataclass(frozen=True, slots=True)
+class MultiIOState:
+    """Parsed GET /api/v1/expanders of a Logix MultiIO: every pin of every remembered expander."""
+
+    pins: tuple[MultiIOPin, ...]
+    buttons: tuple[ButtonState, ...] = ()  # none; here for the coordinator's action tracking
+
+    def pin(self, pin_id: str) -> MultiIOPin | None:
+        """The pin with this id, or None if its expander was forgotten."""
+        return next((p for p in self.pins if p.id == pin_id), None)
+
+    @classmethod
+    def from_json(cls, data: dict[str, Any]) -> MultiIOState:
+        """Build from the device's JSON; raises LogixConnectionError if it is malformed."""
+        try:
+            return cls(
+                pins=tuple(
+                    MultiIOPin(
+                        id=str(p["id"]),
+                        expander=str(x["hex"]),
+                        pin=int(p["pin"]),
+                        name=str(p["name"]),
+                        type=str(p["type"]),
+                        direction=str(p["direction"]),
+                        state=None if p.get("state") is None else bool(p["state"]),
+                        present=bool(x["present"]),
+                    )
+                    for x in data["expanders"]
+                    for p in x["pins"]
+                ),
+            )
+        except (KeyError, TypeError, ValueError) as err:
+            raise LogixConnectionError(f"Unexpected MultiIO state: {err!r}") from err
+
+
+def multiio_status(status: dict[str, Any]) -> dict[str, Any]:
+    """The Logix MultiIO's /api/v1/status, mapped to the family's status keys."""
+    return {
+        "version": status.get("fwVersion"),
+        "ip": status.get("ip"),
+        "rssi": status.get("rssi"),  # None on Ethernet
+        "interface": status.get("interface"),
+    }
+
+
 def fixture_status(info: dict[str, Any]) -> dict[str, Any]:
     """The Logix Fixture has no /api/status; its /api/info carries the same diagnostics."""
     wifi = info.get("wifi") or {}
@@ -305,7 +364,7 @@ def fixture_status(info: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-type LogixState = ControllerState | VentState | OutletState | TempState | FixtureState
+type LogixState = ControllerState | VentState | OutletState | TempState | FixtureState | MultiIOState
 
 
 class LogixClient:
@@ -359,7 +418,8 @@ class LogixClient:
             except (TimeoutError, aiohttp.ClientError, ValueError) as err:
                 raise LogixConnectionError(f"Error talking to {self.host}: {err!r}") from err
 
-        if status == 400 or (isinstance(body, dict) and body.get("ok") is False):
+        # 409: the Logix MultiIO refusing a command it can't carry out (e.g. expander missing).
+        if status in (400, 409) or (isinstance(body, dict) and body.get("ok") is False):
             message = (body.get("message") or body.get("error")) if isinstance(body, dict) else None
             raise LogixCommandError(message or f"HTTP {status}")
         if status >= 300:
@@ -439,6 +499,10 @@ class LogixClient:
         """Logix Fixture: blink the LEDs white for about 3 seconds."""
         await self._request("POST", "/api/identify")
 
-    async def reboot(self) -> None:
+    async def set_pin(self, expander: str, pin: int, on: bool) -> None:
+        """Logix MultiIO: switch an output or relay pin of an expander on or off."""
+        await self._request("PATCH", f"/api/v1/expanders/{expander}/pins/{pin}", json={"state": on})
+
+    async def reboot(self, path: str = "/api/reboot") -> None:
         """Restart the device."""
-        await self._request("POST", "/api/reboot")
+        await self._request("POST", path)
