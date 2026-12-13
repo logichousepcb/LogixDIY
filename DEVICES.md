@@ -20,6 +20,8 @@ This list covers every Logix device the LogixDIY integration can set up, and wha
 | [Logix Link Switch](#logix-link-switch): Linkind WS240010008 wall switch | `logixlinkswitch` | 1.0.0 | 1 | 1.12.0 | Supported |
 | [Logix Night Plug](#logix-night-plug): SWN04-US two-outlet plug with a dimmable night light | `logixnightplug` | 1.0.0 | 1 | 1.13.0 | Supported |
 | [Logix MultiIO](#logix-multiio): WT32-ETH01 with up to eight MCP23017 I/O expanders | `logixmultiio` | 0.9.0 | 1 | 1.14.0 | Supported |
+| [Logix Wall Switch](#logix-wall-switch): SS118-01K1 wall switch | `logixwallswitch` | 1.0.0 | 1 | 1.15.0 | Supported |
+| [Logix Basic](#logix-basic): Sonoff Basic (R1) inline Wi-Fi relay | `logixbasic` | 1.0.0 | 1 | 1.15.0 | Supported |
 
 **Model ID** is the `model` value the device reports in its mDNS TXT record and at `GET /api/info`. **API version** is the `api` value there. The integration refuses a device that reports a newer API version than it understands.
 
@@ -485,6 +487,61 @@ The button can be detached on the device's settings page. Then a single press on
 - A change made at the other 3-way switch shows up through MQTT within about 0.1 s; without MQTT, at the next poll.
 - With no power on the light circuit (a tripped breaker, say) the light reads off, and turning it on moves the relay without effect.
 - A single press takes effect about 0.4 s after the press, while the device waits to see whether another press follows.
+
+## Logix Wall Switch
+
+Replacement firmware for the SS118-01K1 wall switch (ESP8266, 1 MB). It has one relay, one button that toggles it, and one status LED. The HTTP API is the Logix Plug's, with the relay as outlet 1, key `switch`. The firmware also has an auto-off timer (`POST /api/timer`); set it on the device's web page, the integration doesn't expose it yet.
+
+- **Firmware:** logix-wall-switch-firmware, version 1.0.0 or later. Install it over Tasmota's web OTA form with the gzipped image.
+
+### Discovery
+
+| Method | Requirement |
+|---|---|
+| mDNS (`_logix._tcp`) | Device and Home Assistant on the same network segment |
+| MQTT (`logix/discovery/<id>`) | MQTT enabled on the device, using the same broker as Home Assistant's MQTT integration |
+| Manual | Device IP address or hostname |
+
+### Entities
+
+| Entity | Count | Notes |
+|---|---|---|
+| Switch (named after the device) | 1 | The relay. Device class `switch`. Set **Show as: Light** in its settings to use it as a light. |
+| Event: Button 1 | 1 | Fires `single` |
+| Button: Button 1 single press | 1 | Toggles the relay like the physical button. Disabled by default. |
+| Button: Restart | 1 | |
+| Sensor: Wi-Fi signal | 1 | Diagnostic |
+| Sensor: IP address | 1 | Diagnostic. Disabled by default. |
+
+Also: the device trigger "Button 1 pressed once", and the `logixdiy_button_action` bus event.
+
+### Known limitations
+
+- No energy monitoring: the hardware has no meter.
+- The auto-off timer is set on the device only.
+
+## Logix Basic
+
+Replacement firmware for the original Sonoff Basic (R1) inline Wi-Fi relay (ESP8266EX, 1 MB): the Logix Wall Switch firmware on the Basic's pins (button GPIO0, relay GPIO12, LED GPIO13). One relay, one button that toggles it, one green status LED. Same HTTP and MQTT API as the Logix Wall Switch, with model `logixbasic`.
+
+- **Firmware:** logix-basic-firmware, version 1.0.0 or later. Install it over Tasmota's web OTA form with the gzipped image; the first boot imports Tasmota's Wi-Fi, MQTT broker, name and relay state.
+
+### Discovery
+
+| Method | Requirement |
+|---|---|
+| mDNS (`_logix._tcp`) | Device and Home Assistant on the same network segment |
+| MQTT (`logix/discovery/<id>`) | MQTT enabled on the device, using the same broker as Home Assistant's MQTT integration |
+| Manual | Device IP address or hostname |
+
+### Entities
+
+Same as the [Logix Wall Switch](#logix-wall-switch): the relay as a switch (device class `switch`), Button 1 event, a disabled single-press button, Restart, and the Wi-Fi signal and IP address diagnostics.
+
+### Known limitations
+
+- No energy monitoring: the hardware has no meter.
+- The auto-off timer is set on the device only.
 
 ## Logix Fixture
 

@@ -26,6 +26,8 @@
 | Logix Temp: Wemos D1 mini with a DS18B20 temperature sensor | `logixtemp` | [logix-temp-firmware](https://github.com/logichousepcb/logix-temp-firmware) 1.0.0 or later (API version 1) |
 | Logix 3-Way Switch: Moes 3-way wall switch | `logix3way` | logix-3way-firmware 1.0.0 or later (API version 1) |
 | Logix Fixture: ESP-12F addressable RGB LED strip/string controller with IR remote | `logixfixture` | logix-fixture-firmware 1.2.0 or later (API version 1) |
+| Logix Wall Switch: SS118-01K1 wall switch | `logixwallswitch` | logix-wall-switch-firmware 1.0.0 or later (API version 1) |
+| Logix Basic: Sonoff Basic (R1) inline Wi-Fi relay | `logixbasic` | logix-basic-firmware 1.0.0 or later (API version 1) |
 | Logix MultiIO: WT32-ETH01 (Ethernet + WiFi) with up to eight MCP23017 I/O expanders | `logixmultiio` | [logix-multi-io-2026](https://github.com/logichousepcb/logix-multi-io-2026) 0.9.0 or later (API version 1) |
 
 See **[DEVICES.md](DEVICES.md)** for each device's requirements, entities and known limitations. More Logix devices will be added over time.

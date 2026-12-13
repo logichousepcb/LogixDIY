@@ -205,6 +205,34 @@ MODELS: dict[str, LogixModel] = {
             outlet_device_class=SwitchDeviceClass.SWITCH,
         ),
         LogixModel(
+            # SS118-01K1 wall switch: one relay, one button, one LED. The Logix Plug's API with
+            # key "switch", plus an auto-off timer the integration doesn't expose yet.
+            model="logixwallswitch",
+            name="Logix Wall Switch",
+            platforms=(
+                Platform.BUTTON,
+                Platform.EVENT,
+                Platform.SENSOR,
+                Platform.SWITCH,
+            ),
+            parse_state=OutletState.from_json,
+            outlet_device_class=SwitchDeviceClass.SWITCH,
+        ),
+        LogixModel(
+            # Sonoff Basic (R1) inline relay: the Logix Wall Switch's firmware and API on the
+            # Basic's pins. Its relay usually feeds a light or other fixed load, not an outlet.
+            model="logixbasic",
+            name="Logix Basic",
+            platforms=(
+                Platform.BUTTON,
+                Platform.EVENT,
+                Platform.SENSOR,
+                Platform.SWITCH,
+            ),
+            parse_state=OutletState.from_json,
+            outlet_device_class=SwitchDeviceClass.SWITCH,
+        ),
+        LogixModel(
             model="logixgr",
             name="Logix GR",
             platforms=(
